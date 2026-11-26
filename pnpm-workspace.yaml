@@ -1,0 +1,7 @@
+allowBuilds:
+  sharp: true
+  unrs-resolver: false
+
+overrides:
+  sharp: '>=0.35.5'
+  unrs-resolver: ^1.12.2
