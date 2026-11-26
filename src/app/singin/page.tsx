@@ -7,19 +7,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuthStore } from '@/lib/store/auth';
 import { useGlobalStore } from '@/lib/store/global';
+import { homePathForRole, type RoleId } from '@/lib/permissions';
 import { LoginFormData } from '@/types/formdata';
-import { createClient } from '@/utils/supabase/client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { login } from './actions';
 
 export default function LoginPage() {
-    const [userCookies, setUserCookies] = useState<{data: {id: string , email: string | null}}>({data: {id: "", email: ""}});
-    const supabase = createClient();
     const router = useRouter();
     const [loginFormData, setLoginFormData] = useState<LoginFormData>({ email: '', password: '' });
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const { loader, setLoader } = useGlobalStore();
-    const { setIsLogged } = useAuthStore();
+    const { setSession } = useAuthStore();
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setLoginFormData((prev) => ({
@@ -29,39 +28,44 @@ export default function LoginPage() {
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
-        setLoader(true);
         e.preventDefault();
-        const data = await login(loginFormData);
-        if (data) {
-            setIsLogged(true);
-            const {data: user, error} = await supabase.auth.getUser();
-            if (error) {
-                console.error('Error fetching user:', error.message);
-            }
-            const userId = user.user?.id ?? "";
-            const userEmail = user.user?.email ?? null;
-            setUserCookies({ data: { id: userId, email: userEmail } });
-            await fetch('/api/user/setuser', {
+        if (loader) return;
+
+        setErrorMessage(null);
+        setLoader(true);
+
+        try {
+            const response = await fetch('/api/auth/login', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                credentials: 'include',
-                body: JSON.stringify({ user: { id: userId , email: userEmail } }),
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(loginFormData),
             });
+
+            const payload = await response.json().catch(() => null);
+
+            if (!response.ok || !payload?.ok) {
+                setErrorMessage(payload?.error?.message ?? 'No se pudo iniciar sesion');
+                return;
+            }
+
+            const { user, role, roleName, permissions } = payload.data;
+            setSession({ user, role, roleName, permissions });
+
+            router.push(homePathForRole(role as RoleId));
+            router.refresh();
+        } catch {
+            setErrorMessage('No se pudo conectar con el servidor. Intenta de nuevo.');
+        } finally {
             setLoader(false);
-            router.push('/admindashboard');
-            
         }
-        
     };
 
-    if(loader){
+    if (loader) {
         return (
             <div className='w-full h-full mx-auto p-4 items-center justify-center flex'>
                 <Loader />
             </div>
-        )
+        );
     }
 
     return (
@@ -98,6 +102,11 @@ export default function LoginPage() {
                                 />
                             </div>
                         </div>
+                        {errorMessage && (
+                            <p role="alert" className='pt-4 text-sm text-red-600'>
+                                {errorMessage}
+                            </p>
+                        )}
                         <div className='flex flex-col gap-3 pt-6'>
                             <Button
                                 variant={"normal"}

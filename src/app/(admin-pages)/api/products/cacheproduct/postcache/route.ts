@@ -33,11 +33,13 @@ export async function POST(request: NextRequest) {
       { success: true, message: "Producto agregado" },
       { status: 201 }
     );
-  } catch (err: any) {
+  } catch (err) {
     console.error("Server error:", err);
 
+    const message = err instanceof Error ? err.message : "Error interno del servidor";
+
     return NextResponse.json(
-      { error: true, message: err.message || "Error interno del servidor" },
+      { error: true, message },
       { status: 500 }
     );
   }
