@@ -40,7 +40,7 @@ export default function InvoicePurchaseDetailsList({
   
   
   const { subtotalCost, subtotalTax } = details.reduce((acc, detail) => {
-    let cost: any = 0, tax: any = 0;
+    let cost = 0, tax = 0;
     cost = isRoundedMult(detail.gross_price, detail.quantity);
     tax = isRoundedMult(detail.ico + detail.tax * detail.gross_price, detail.quantity);
     acc.subtotalCost += cost;

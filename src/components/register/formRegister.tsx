@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { RegisterFormData } from "@/types/formdata";
 import { useToast } from "@/hooks/use-toast";
 type RegisterFormProps = {
-  onSubmit: (data: any) => Promise<void>;
+  onSubmit: (data: RegisterFormData) => Promise<void>;
   isAdmin?: boolean;
 };
 

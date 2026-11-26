@@ -24,18 +24,16 @@ export const UserEdit = ({
     isSeller
 }: UserEditProps) => {
 
-    if(!user) return;
-
     const [form, setForm] = useState<UserFormData>({
-        id: user.id,
-        document: user.document ?? "",
-        phone_number: user.phone_number ?? "",
-        birth_date: user.birth_date ?? "",
-        name: user.name ?? "",
-        last_name: user.last_name ?? "",
-        email: user.email ?? "",
-        address: user.address ?? "",
-        password: user.password ?? ""
+        id: user?.id ?? "",
+        document: user?.document ?? "",
+        phone_number: user?.phone_number ?? "",
+        birth_date: user?.birth_date ?? "",
+        name: user?.name ?? "",
+        last_name: user?.last_name ?? "",
+        email: user?.email ?? "",
+        address: user?.address ?? "",
+        password: user?.password ?? ""
     });
 
     useEffect(() => {
@@ -53,6 +51,8 @@ export const UserEdit = ({
             });
         }
     }, [user, open]);
+
+    if(!user) return null;
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>

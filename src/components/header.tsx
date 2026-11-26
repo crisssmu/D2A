@@ -2,14 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import UserDropMenu from "./(profilecomponents)/UserDropMenu";
 import { useAuthStore } from "@/lib/store/auth";
 import { useUser } from "@/context/UserContext";
 import { getNavItems, NavItem } from "@/lib/constants/nav-items";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/utils/supabase/client";
-import { useGlobalStore } from "@/lib/store/global";
 import { Loader } from "./laoder/loader";
 import { Button } from "./ui/button";
 import { usePathname } from "next/navigation";
@@ -21,70 +19,90 @@ import {
 } from "./ui/navigation-menu";
 
 export default function Header() {
-  const supabase = createClient();
   const router = useRouter();
   const pathname = usePathname();
   const firstPath = pathname.split("/")[1];
 
-  const { isLogged, setIsLogged } = useAuthStore();
+  const { status, role, setSession, clearSession } = useAuthStore();
   const { user, setUser } = useUser();
-
-  const { actualUserRol, setActualUserRol } = useAuthStore();
   const [navItems, setNavItems] = useState<NavItem[]>([]);
-  const { loader, setLoader } = useGlobalStore();
+  const [isResolving, setIsResolving] = useState(true);
 
-  const handleRole = useMemo(
-    () =>
-      (islogged: boolean, role: boolean = false) => {
-        setIsLogged(islogged);
-        setActualUserRol(role);
-        setLoader(false);
-      },
-    [setActualUserRol, setIsLogged, setLoader]
-  );
+  const isLogged = status === "authenticated";
 
+  /**
+   * El estado de la sesion se resuelve en el servidor (`/api/auth/me`), que
+   * lee la cookie SSR de Supabase y el rol (`profile.role`).
+   * Si el perfil falla NO se cierra la sesion: solo se marca como anonima.
+   */
   useEffect(() => {
-    setLoader(true);
-    supabase.auth.getUser().then((res) => {
-      const { data, error: userError } = res;
-      //failfast conditions
-      if (userError || !data.user) {
-        handleRole(false);
-        handleLogout();
-        return;
-      }
-      supabase
-        .from("profile")
-        .select(`isAdmin`)
-        .eq("id", data.user?.id)
-        .single()
-        .then((userProfileRes) => {
-          const { data: dataProfile, error: profileError } = userProfileRes;
-          if (profileError) {
-            handleRole(false);
-            handleLogout();
-            return;
-          }
-          handleRole(true, dataProfile.isAdmin ? true : false);
-        });
-    });
-    setUser(true);
-  }, [isLogged]);
+    let cancelled = false;
 
-  const handleLogout = () => {
-    setLoader(true);
-    supabase.auth.signOut();
-    setIsLogged(false);
+    const resolveSession = async () => {
+      try {
+        const response = await fetch("/api/auth/me", {
+          method: "GET",
+          credentials: "include",
+        });
+        const payload = await response.json().catch(() => null);
+
+        if (cancelled) return;
+
+        if (response.ok && payload?.ok) {
+          const {
+            user: sessionUser,
+            role: sessionRole,
+            roleName,
+            permissions,
+          } = payload.data;
+          setSession({
+            user: sessionUser,
+            role: sessionRole,
+            roleName,
+            permissions,
+          });
+          setUser(true);
+        } else {
+          clearSession();
+          setUser(false);
+        }
+      } catch {
+        if (!cancelled) {
+          clearSession();
+          setUser(false);
+        }
+      } finally {
+        if (!cancelled) setIsResolving(false);
+      }
+    };
+
+    resolveSession();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [setSession, clearSession, setUser]);
+
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch {
+      // la sesion local se limpia igual
+    }
+    clearSession();
     setUser(false);
     router.push("/");
-    setLoader(false);
+    router.refresh();
   };
 
   useEffect(() => {
-    setNavItems(getNavItems(firstPath, actualUserRol));
-  }, [firstPath, actualUserRol]);
+    setNavItems(getNavItems(firstPath, role));
+  }, [firstPath, role]);
 
-  if (loader)
+  if (isResolving)
     return (
       <div className="w-full h-full mx-auto p-4 items-center justify-center flex">
         <Loader />

@@ -66,7 +66,7 @@ export default function InvoicePurchaseRegister() {
   async function createInvoice(invoice: purchaseInvoiceFormData) {
     try {
       let userCookies = null;
-      const res = await fetch("/api/user/getuser", {
+      const res = await fetch("/api/auth/me", {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -74,7 +74,7 @@ export default function InvoicePurchaseRegister() {
         credentials: "include",
       });
       const data = await res.json();
-      userCookies = data.user.id;
+      userCookies = data?.data?.user?.id ?? null;
       console.log("User Cookies in createInvoice:", userCookies);
       const totalAmount = listDetail.reduce(
         (acc, detail) => acc + (detail.tax_subtotal! + detail.gross_subtotal!),

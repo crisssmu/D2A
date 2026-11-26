@@ -53,23 +53,23 @@ export const ProductEditDialog = ({
         },
     })
     const auxHasLiquidWatch = form.watch("auxHasLiquid");
-    let grossPriceWatch = useWatch({
+    const grossPriceWatch = useWatch({
         control: form.control,
         name: "gross_price",
     });
-    let icoWatch = useWatch({
+    const icoWatch = useWatch({
         control: form.control,
         name: "ico",
     });
-    let taxWatch = useWatch({
+    const taxWatch = useWatch({
         control: form.control,
         name: "tax",
     });
-    let idTaxWatch = useWatch({
+    const idTaxWatch = useWatch({
         control: form.control,
         name: "id_tax",
     });
-    let auxIsReturnableWatch = useWatch({
+    const auxIsReturnableWatch = useWatch({
         control: form.control,
         name: "auxIsReturnable",
     });

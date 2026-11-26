@@ -38,7 +38,6 @@ export default function PurchaseInvoiceEdit({
   invoice,
   invoiceDetails,
   products,
-  codeCompany,
 }: Props) {
   const supabase = createClient();
   const { toast } = useToast();
@@ -94,7 +93,7 @@ export default function PurchaseInvoiceEdit({
   const handleUpdatedInvoice = async (invoiceData: purchaseInvoiceFormData) => {
     try {
       // Get the IDs of the current invoice details
-      const currentIds = invoiceDetails.map((d: any) => d.id);
+      const currentIds = invoiceDetails.map((d) => d.id);
       // Get the IDs of the new invoice details
       const newIds = listDetails.map((d) => d.id);
       // Get the IDs of the invoice details to delete
@@ -183,7 +182,6 @@ export default function PurchaseInvoiceEdit({
             setProductsFilter={setProductsFilter}
             products={products}
             invoice={invoice}
-            codeCompany={codeCompany}
             isEdit={true}
           />
         </DialogHeader>

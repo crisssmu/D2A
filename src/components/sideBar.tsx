@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useUser } from "@/context/UserContext";
+import { useAuthStore } from "@/lib/store/auth";
+import { canAccessPath } from "@/lib/permissions";
 import {
   BottleWine,
   FileText,
@@ -13,15 +15,31 @@ import {
 import { Label } from "./ui/label";
 import { useState } from "react";
 
+const SIDEBAR_LINKS = [
+  { href: "/users/read", label: "Clientes", Icon: User },
+  { href: "/providers/read", label: "Proveedores", Icon: Truck },
+  { href: "/products/read", label: "Productos", Icon: BottleWine },
+  { href: "/invoices/purchase/register", label: "Facturas de compra", Icon: FileText },
+];
 
 export function SideBar() {
   const { user } = useUser();
+  const { role } = useAuthStore();
   const [openSideBar, setOpenSideBar] = useState(true);
 
   if (!user) {
     return (
       <></>
     );
+  }
+
+  // Solo se muestran los enlaces que el rol puede abrir (misma regla que el middleware).
+  const links = role
+    ? SIDEBAR_LINKS.filter((link) => canAccessPath(role, link.href))
+    : [];
+
+  if (links.length === 0) {
+    return <></>;
   }
 
   return (
@@ -43,7 +61,7 @@ export function SideBar() {
         ) : (
           <PanelRight
             onClick={() => setOpenSideBar(true)}
-            className="hover:cursor-pointer ease-in-out items-center justify-center text-red-600 "
+            className="hover:cursor-pointer ease-in-out  items-center justify-center text-red-600 "
           />
         )}
       </div>
@@ -53,65 +71,22 @@ export function SideBar() {
           openSideBar ? "items-start" : ""
         }`}
       >
-        {/* User */}
-        <div className="items-center justify-center flex">
-          <Link href="/users/read" className="flex">
-            <User
-              size={30}
-              className="hover:cursor-pointer ease-in-out hover:text-red-600 "
-            />
-            <Label
-              hidden={!openSideBar}
-              className="hover:cursor-pointer ease-in-out  hover:text-red-600"
-            >
-              Clientes
-            </Label>
-          </Link>
-        </div>
-        {/* Provider */}
-        <div className="justify-center items-center flex">
-          <Link href="/providers/read" className="flex">
-            <Truck
-              size={30}
-              className="hover:cursor-pointer ease-in-out hover:text-red-600"
-            />
-            <Label
-              hidden={!openSideBar}
-              className="hover:cursor-pointer ease-in-out  hover:text-red-600"
-            >
-              Proveedores
-            </Label>
-          </Link>
-        </div>
-        {/* Products */}
-        <div className="justify-center items-center flex">
-          <Link href="/products/read" className="flex">
-            <BottleWine
-              size={30}
-              className="hover:cursor-pointer ease-in-out hover:text-red-600"
-            />
-            <Label
-              hidden={!openSideBar}
-              className="hover:cursor-pointer ease-in-out  hover:text-red-600"
-            >
-              Productos
-            </Label>
-          </Link>
-        </div>
-        <div className="justify-center items-center flex">
-          <Link href="/invoices/purchase/register" className="flex">
-            <FileText
-              size={30}
-              className="hover:cursor-pointer ease-in-out hover:text-red-600"
-            />
-            <Label
-              hidden={!openSideBar}
-              className="hover:cursor-pointer ease-in-out  hover:text-red-600"
-            >
-              Facturas de compra
-            </Label>
-          </Link>
-        </div>
+        {links.map(({ href, label, Icon }) => (
+          <div key={href} className="justify-center items-center flex">
+            <Link href={href} className="flex">
+              <Icon
+                size={30}
+                className="hover:cursor-pointer ease-in-out hover:text-red-600 "
+              />
+              <Label
+                hidden={!openSideBar}
+                className="hover:cursor-pointer ease-in-out  hover:text-red-600"
+              >
+                {label}
+              </Label>
+            </Link>
+          </div>
+        ))}
       </div>
     </div>
   );

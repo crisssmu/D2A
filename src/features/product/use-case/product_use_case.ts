@@ -16,9 +16,11 @@ export class ProductUseCase {
   async getProducts(): Promise<ReceiveProductDto[]> {
     try {
       return await this.productService.getProducts();
-    } catch (error: any) {
+    } catch (error) {
       console.error("ProductUseCase.getProducts error:", error);
-      throw new Error(error.message || "Error al obtener productos");
+      throw new Error(
+        error instanceof Error ? error.message : "Error al obtener productos"
+      );
     }
   }
 
@@ -51,7 +53,7 @@ export class ProductUseCase {
       }
 
       return await this.productService.createProduct(product);
-    } catch (error: any) {
+    } catch (error) {
       console.error("ProductUseCase.createProduct error:", error);
       throw error;
     }

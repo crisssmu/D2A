@@ -9,7 +9,7 @@ import { codeCompanyFormData, ProviderFormData } from "@/types/formdata";
 import { createClient } from "@/utils/supabase/client";
 import { useEffect, useState } from "react";
 
-export default function tableCodeCompany() {
+export default function TableCodeCompany() {
     const [open, setOpen] = useState(false);
     const [selectCodeCompany, setSelectCodeCompany] = useState<codeCompanyFormData | null>(null);   
     const [provider, setProvider] = useState<ProviderFormData[] | null>([]);

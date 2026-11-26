@@ -47,6 +47,16 @@ export interface ProductsFormData {
   auxIsReturnable?: string
 }
 
+export interface productWithoutLiquid {
+  id: number;
+  name: string;
+  unit_per_box: number;
+  quantity: number;
+  sales_price: number;
+  gross_price: number;
+  id_provider: number;
+}
+
 export interface ProviderFormData {
   id: number;
   document: number;

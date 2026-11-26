@@ -25,6 +25,7 @@ import {
   ProductsFormData,
   ProviderFormData,
   typeOfMovementFormData,
+  UserFormData,
 } from "@/types/formdata";
 import { createClient } from "@/utils/supabase/client";
 import { FilePlus } from "lucide-react";
@@ -34,7 +35,7 @@ import { useForm, useWatch } from "react-hook-form";
 interface MovementsRegisterProps {
   handleSubmit: (data: MovementsFormData) => void;
   products: ProductsFormData[];
-  clients?: any[];
+  clients?: UserFormData[];
   providers?: ProviderFormData[];
   open?: boolean;
   setOpen?: (open: boolean) => void;
@@ -47,7 +48,7 @@ export default function MovementsRegister({
   open,
   setOpen,
 }: MovementsRegisterProps) {
-  const form = useForm<any>({
+  const form = useForm<MovementsFormData & { aux_type_source?: string }>({
     defaultValues: {
       id: undefined,
       id_product: undefined,

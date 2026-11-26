@@ -46,7 +46,7 @@ export default function ProductCreateForm({
   const [purchasePrice, setPurchasePrice] = useState<number>(0);
   const [differencePrice, setDiferencePrice] = useState<number>(0);
 
-  const form = useForm<any>({
+  const form = useForm<ProductsFormData & { aux_isReturnable?: string }>({
     defaultValues: {
       name: "",
       aux_isReturnable: undefined,
@@ -66,16 +66,16 @@ export default function ProductCreateForm({
       auxHasLiquid: undefined
     },
   });
-  let watchedCost = useWatch({ control: form.control, name: "gross_price" });
-  let watchedIco = useWatch({ control: form.control, name: "ico" });
-  let watchedIdTax = useWatch({ control: form.control, name: "id_tax" });
-  let watchedTax = useWatch({ control: form.control, name: "tax" });
-  let watchedSalesPrice = useWatch({
+  const watchedCost = useWatch({ control: form.control, name: "gross_price" });
+  const watchedIco = useWatch({ control: form.control, name: "ico" });
+  const watchedIdTax = useWatch({ control: form.control, name: "id_tax" });
+  const watchedTax = useWatch({ control: form.control, name: "tax" });
+  const watchedSalesPrice = useWatch({
     control: form.control,
     name: "sales_price",
   });
-  let watchedEmpty = useWatch({ control: form.control, name: "auxHasLiquid" });
-  let watchedReturnable = useWatch({ control: form.control, name: "aux_isReturnable" });
+  const watchedEmpty = useWatch({ control: form.control, name: "auxHasLiquid" });
+  const watchedReturnable = useWatch({ control: form.control, name: "aux_isReturnable" });
   
 
   useEffect(() => {
@@ -113,7 +113,7 @@ export default function ProductCreateForm({
     } else if (watchedReturnable === "false") {
       form.setValue("isReturnable", false);
     } else {
-      form.setValue("isReturnable", undefined);
+      form.resetField("isReturnable");
     }
 
     console.log("Retornable: ", form.getValues("isReturnable"));
@@ -126,7 +126,7 @@ export default function ProductCreateForm({
       form.setValue("has_liquid", false);
       form.setValue("aux_isReturnable", "true");
     } else {
-      form.setValue("has_liquid", undefined);
+      form.resetField("has_liquid");
     }
 
     console.log("Con liquido: ", form.getValues("has_liquid"));

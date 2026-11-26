@@ -8,21 +8,28 @@ import {
   FormItem,
   FormLabel
 } from "../../ui/form";
-import { codeCompanyFormData, purchaseInvoiceFormData } from "@/types/formdata";
+import { codeCompanyFormData } from "@/types/formdata";
 import { Input } from "../../ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../ui/select";
 import { Button } from "../../ui/button";
 import { createClient } from "@/utils/supabase/client";
 import { useEffect, useState } from "react";
 
+export interface invoiceFilterFormValues {
+  date_start: string;
+  date_end: string;
+  is_cash_payment: boolean;
+  codeCompany?: string;
+}
+
 interface invoiceRegisterProps {
-  handleSubmit: (data: purchaseInvoiceFormData) => void
+  handleSubmit: (data: invoiceFilterFormValues) => void
   codeCompany: codeCompanyFormData[]
 }
 
 export default function InvoicePurchaseFilter({ handleSubmit, codeCompany}: invoiceRegisterProps) {
     
-  const form = useForm<any>({
+  const form = useForm<invoiceFilterFormValues>({
     defaultValues: {
       date_start: "",
       date_end: new Date().toISOString().split("T")[0],
@@ -109,8 +116,8 @@ export default function InvoicePurchaseFilter({ handleSubmit, codeCompany}: invo
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {codeCompany?.map((item: any) => (
-                        <SelectItem key={item.id} value={item.id}>
+                      {codeCompany?.map((item) => (
+                        <SelectItem key={item.id} value={item.id.toString()}>
                           {item.company_name}
                         </SelectItem>
                       ))}

@@ -21,7 +21,7 @@ export class ProductService {
       }
 
       return (data as ReceiveProductDto[]) || [];
-    } catch (err: any) {
+    } catch (err) {
       console.error("ProductService.getProducts error:", err);
       throw err;
     }
@@ -53,7 +53,7 @@ export class ProductService {
       }
 
       return data as ReceiveProductDto;
-    } catch (err: any) {
+    } catch (err) {
       console.error("ProductService.createProduct error:", err);
       throw err;
     }

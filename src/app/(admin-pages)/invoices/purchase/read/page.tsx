@@ -1,6 +1,6 @@
 "use client";
 import InvoicePurchaseDetailsList from "@/components/(invoicecomponents)/read/invoicePurchaseDetailsList";
-import InvoicePurchaseFilter from "@/components/(invoicecomponents)/read/invoicePurchaseFilter";
+import InvoicePurchaseFilter, { invoiceFilterFormValues } from "@/components/(invoicecomponents)/read/invoicePurchaseFilter";
 import { InvoicePurchaseTable } from "@/components/(invoicecomponents)/read/invoicePurchaseTable";
 import PurchaseInvoiceEdit from "@/components/(invoicecomponents)/update/purchaseInvoiceEdit";
 import { Loader } from "@/components/laoder/loader";
@@ -36,7 +36,7 @@ export default function Page() {
   const [codeCompany, setCodeCompany] = useState<codeCompanyFormData[]>([]);
   const [products, setProducts] = useState<ProductsFormData[]>([]);
 
-  const getInvoicesForDate = async (invoicePurchase: any) => {
+  const getInvoicesForDate = async (invoicePurchase: invoiceFilterFormValues) => {
     setLoading(true);
     try {
       const { data, error } = await supabase.rpc("search_invoice_date", {
